@@ -1,4 +1,4 @@
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { readdirSync } from "node:fs";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -120,7 +120,7 @@ describe("real exports", () => {
     const again = await go({ ...preset("draft"), codec: "h265", loud: true });
     expect(again.drawn.frames).toBe(0);
     expect(probe(again.path)).toMatchObject({ codec_name: "hevc", codec_tag_string: "hvc1", nb_read_frames: "150" });
-    const level = (f: string) => Number(/I:\s+(-?[\d.]+) LUFS\s+Threshold/.exec(execFileSync("sh", ["-c", `ffmpeg -hide_banner -nostats -i "${f}" -af ebur128 -f null - 2>&1 | tail -20`]).toString())![1]);
+    const level = (f: string) => Number(/I:\s+(-?[\d.]+) LUFS\s+Threshold/.exec(spawnSync("ffmpeg", ["-hide_banner", "-nostats", "-i", f, "-af", "ebur128", "-f", "null", "-"]).stderr.toString())![1]);
     expect(Math.abs(level(again.path) + 14)).toBeLessThan(1.5); expect(level(draft.path)).toBeLessThan(-20);
 
     await save([{ type: "updateClip", clipId: "b", patch: { grade: { exposure: -1 } } }]);

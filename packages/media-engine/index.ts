@@ -1,8 +1,11 @@
 /** Local media work through FFmpeg/FFprobe. Originals are only ever read. */
 import { spawn } from "node:child_process";
-import { mkdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
+import os from "node:os";
 import path from "node:path";
 import type { Asset } from "../project-schema/index.ts";
+import { hdrCube } from "./hdr.ts";
+import { APPLE_VIDEO, MAC, python } from "./platform.ts";
 
 export const THUMB_HEIGHT = 96;
 export const PEAKS_PER_SECOND = 50;
@@ -41,7 +44,7 @@ async function produce(target: string, make: (tmp: string) => Promise<unknown>) 
   }
 }
 
-export type Probe = Pick<Asset, "kind" | "duration" | "width" | "height" | "fps" | "codec" | "hdr" | "hasAudio" | "needsMaster"> & { rotation: number };
+export type Probe = Pick<Asset, "kind" | "duration" | "width" | "height" | "fps" | "codec" | "hdr" | "hasAudio" | "needsMaster"> & { rotation: number; transfer: "hlg" | "pq" | null };
 
 const ratio = (s?: string) => {
   const [a, b] = (s ?? "").split("/").map(Number);
@@ -63,7 +66,7 @@ export async function probe(file: string): Promise<Probe> {
   if (!video && !audio) throw new Error("This file has no picture or sound.");
   const seconds = (s: any) => { const n = Number(s?.duration ?? data.format?.duration); return Number.isFinite(n) && n > 0 ? n : null; };
   const formats = String(data.format?.format_name ?? "");
-  const none = { width: null, height: null, fps: null, hdr: false, needsMaster: false, rotation: 0 };
+  const none = { width: null, height: null, fps: null, hdr: false, needsMaster: false, rotation: 0, transfer: null };
   if (!video) {
     if (!seconds(audio)) throw new Error("The length of this sound file couldn't be read.");
     return { ...none, kind: "audio", duration: seconds(audio), codec: audio.codec_name, hasAudio: true };
@@ -75,15 +78,18 @@ export async function probe(file: string): Promise<Probe> {
   if (!seconds(video)) throw new Error("The length of this video couldn't be read.");
   const average = ratio(video.avg_frame_rate) ?? ratio(video.r_frame_rate) ?? 30;
   const fps = STANDARD_FPS.find((f) => Math.abs(f - average) / f < 0.0005) ?? STANDARD_FPS.reduce((a, b) => (Math.abs(b - average) < Math.abs(a - average) ? b : a));
-  const hdr = ["arib-std-b67", "smpte2084"].includes(video.color_transfer);
+  const transfer = video.color_transfer === "arib-std-b67" ? "hlg" : video.color_transfer === "smpte2084" ? "pq" : null, hdr = transfer !== null;
   const variable = Math.abs((ratio(video.r_frame_rate) ?? average) - average) / average > 0.01;
   const plain = video.codec_name === "h264" && video.pix_fmt === "yuv420p" && /mp4/.test(formats)
     && !hdr && !rotation && !variable && Math.abs(Number(video.start_time ?? 0)) < 0.02;
-  return { kind: "video", duration: seconds(video), width, height, fps, codec: video.codec_name, hdr, hasAudio: !!audio, needsMaster: !plain, rotation };
+  return { kind: "video", duration: seconds(video), width, height, fps, codec: video.codec_name, hdr, hasAudio: !!audio, needsMaster: !plain, rotation, transfer };
 }
 
-/** Converts any video to upright, constant-rate, standard-colour H.264. */
-async function convertVideo(input: string, output: string, info: Probe, opts: { maxShort: number; maxLong: number; maxFps: number; quality: string[] } & RunOptions) {
+/** How good a converted copy should be: for Apple's video chip, and for the processor. */
+type Quality = { chip: string[]; processor: string[]; shared: string[] };
+
+/** Converts any video to upright, constant-rate, standard-colour H.264. Tries the fastest way first; the last one works on every system. */
+async function convertVideo(input: string, output: string, info: Probe, opts: { maxShort: number; maxLong: number; maxFps: number; quality: Quality } & RunOptions) {
   const w = info.width!, h = info.height!;
   const k = Math.min(1, opts.maxShort / Math.min(w, h), opts.maxLong / Math.max(w, h));
   const even = (n: number) => Math.max(2, Math.round(n / 2) * 2);
@@ -96,30 +102,47 @@ async function convertVideo(input: string, output: string, info: Probe, opts: { 
   const tags = "setparams=colorspace=bt709:color_primaries=bt709:color_trc=bt709";
   // The rotation tag is cleared and applied by hand: hardware frames skip automatic rotation.
   const upright = ["-display_rotation:v:0", "0"];
-  const attempts: { before: string[]; filters: string[] }[] = info.hdr
+  const chip = ["-c:v", "h264_videotoolbox", ...opts.quality.chip], processor = ["-c:v", "libx264", ...opts.quality.processor];
+  const plain = [`scale=${codedW}:${codedH}`, ...turn];
+  type Attempt = { before: string[]; filters: string[]; encoder: string[] };
+  const apple: Attempt[] = info.hdr
     ? [
-        { before: ["-hwaccel", "videotoolbox", "-hwaccel_output_format", "videotoolbox_vld"], filters: [vt, "hwdownload", "format=p010le", ...turn, tags] },
-        { before: ["-init_hw_device", "videotoolbox=vt", "-filter_hw_device", "vt"], filters: ["format=p010le", "hwupload", vt, "hwdownload", "format=p010le", ...turn, tags] },
+        { before: ["-hwaccel", "videotoolbox", "-hwaccel_output_format", "videotoolbox_vld"], filters: [vt, "hwdownload", "format=p010le", ...turn, tags], encoder: chip },
+        { before: ["-init_hw_device", "videotoolbox=vt", "-filter_hw_device", "vt"], filters: ["format=p010le", "hwupload", vt, "hwdownload", "format=p010le", ...turn, tags], encoder: chip },
       ]
     : [
-        { before: ["-hwaccel", "videotoolbox"], filters: [`scale=${codedW}:${codedH}`, ...turn] },
-        { before: [], filters: [`scale=${codedW}:${codedH}`, ...turn] },
+        { before: ["-hwaccel", "videotoolbox"], filters: plain, encoder: chip },
+        { before: [], filters: plain, encoder: chip },
       ];
+  // FFmpeg reads the colour table by its bare name from the folder it runs in: paths inside filters need escaping that differs per system.
+  const colours = info.transfer ? [`scale=${codedW}:${codedH}:in_color_matrix=bt2020:out_range=pc,format=gbrp10le,lut3d=file=hdr.cube,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p`, ...turn, tags] : plain;
+  const attempts: Attempt[] = [...(APPLE_VIDEO ? apple : []), { before: [], filters: colours, encoder: processor }];
+  const tmpDir = info.transfer ? await mkdtemp(path.join(os.tmpdir(), "video-studio-hdr-")) : undefined;
+  if (tmpDir) await writeFile(path.join(tmpDir, "hdr.cube"), hdrCube(info.transfer!));
   let failure: unknown;
-  for (const a of attempts) {
+  try { for (const a of attempts) {
     try {
-      return await produce(output, (tmp) => ffmpeg([
-        ...a.before, ...upright, "-i", input, "-map", "0:v:0", "-map", "0:a:0?",
+      return await produce(path.resolve(output), (tmp) => ffmpeg([
+        ...a.before, ...upright, "-i", path.resolve(input), "-map", "0:v:0", "-map", "0:a:0?",
         "-vf", [...a.filters, "setsar=1", fps, "format=yuv420p"].join(","),
-        "-c:v", "h264_videotoolbox", ...opts.quality, "-tag:v", "avc1",
+        ...a.encoder, ...opts.quality.shared, "-tag:v", "avc1",
         "-c:a", "aac", "-ac", "2", "-ar", "48000", "-map_metadata", "-1", "-movflags", "+faststart", tmp,
-      ], opts));
+      ], { ...opts, cwd: tmpDir }));
     } catch (e) {
       if (opts.signal?.aborted) throw e;
       failure = e;
     }
-  }
+  } } finally { if (tmpDir) await rm(tmpDir, { recursive: true, force: true }); }
   throw failure;
+}
+
+/** iPhone photos: macOS reads them itself, other systems need the Python packages. */
+async function heicToJpeg(photo: string, jpeg: string) {
+  if (MAC) return run("sips", ["-s", "format", "jpeg", "-s", "formatOptions", "95", photo, "--out", jpeg]);
+  const problem = new Error("iPhone photos (HEIC) can't be read on this computer yet. Run \"npm run setup\" again, or save the photo as JPEG.");
+  const program = python();
+  if (!program) throw problem;
+  return run(program, ["-I", path.join(import.meta.dirname, "heic.py"), photo, jpeg]).catch((e) => { console.error("Reading a HEIC photo failed:", e.message); throw /No module/.test(e.message) ? problem : new Error("This photo couldn't be read."); });
 }
 
 export const cacheFile = (dir: string, assetId: string, what: "proxy.mp4" | "proxy.m4a" | "proxy.jpg" | "master.mp4" | "thumbs.jpg" | "peaks") =>
@@ -139,17 +162,16 @@ export async function analyse(dir: string, asset: Asset): Promise<Partial<Asset>
   await mkdir(path.join(dir, "cache"), { recursive: true });
   const heic = /\.hei[cf]$/i.test(asset.file);
   if (heic) {
-    await produce(cacheFile(dir, asset.id, "proxy.jpg"), (tmp) =>
-      run("sips", ["-s", "format", "jpeg", "-s", "formatOptions", "95", original, "--out", tmp]));
+    await produce(cacheFile(dir, asset.id, "proxy.jpg"), (tmp) => heicToJpeg(original, tmp));
   }
-  const { rotation, ...info } = await probe(heic ? cacheFile(dir, asset.id, "proxy.jpg") : original);
+  const { rotation, transfer, ...info } = await probe(heic ? cacheFile(dir, asset.id, "proxy.jpg") : original);
   if (info.kind === "image") return { ...info, thumbs: null };
 
   const proxy = cacheFile(dir, asset.id, info.kind === "video" ? "proxy.mp4" : "proxy.m4a");
   if (!(await exists(proxy))) {
     if (info.kind === "video") {
-      await convertVideo(original, proxy, { ...info, rotation }, {
-        maxShort: 720, maxLong: 1600, maxFps: 60, quality: ["-b:v", "5M", "-g", "15", "-b:a", "160k"],
+      await convertVideo(original, proxy, { ...info, rotation, transfer }, {
+        maxShort: 720, maxLong: 1600, maxFps: 60, quality: { chip: ["-b:v", "5M"], processor: ["-preset", "veryfast", "-crf", "21"], shared: ["-g", "15", "-b:a", "160k"] },
       });
     } else {
       await produce(proxy, (tmp) => ffmpeg(["-i", original, "-map", "0:a:0", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2", "-map_metadata", "-1", "-movflags", "+faststart", tmp]));
@@ -184,7 +206,7 @@ export async function ensureMaster(dir: string, asset: Asset, opts: RunOptions):
   if (!asset.needsMaster || (await exists(master))) return;
   const original = path.join(dir, "media", asset.file);
   await convertVideo(original, master, await probe(original), {
-    maxShort: 2160, maxLong: 3840, maxFps: 240, quality: ["-q:v", "80", "-g", "30", "-b:a", "320k"], ...opts,
+    maxShort: 2160, maxLong: 3840, maxFps: 240, quality: { chip: ["-q:v", "80"], processor: ["-preset", "fast", "-crf", "14"], shared: ["-g", "30", "-b:a", "320k"] }, ...opts,
   });
 }
 

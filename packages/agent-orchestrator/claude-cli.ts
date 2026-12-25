@@ -16,7 +16,7 @@ const TIMEOUT = 120_000, CAREFUL_TIMEOUT = 300_000;
 function program(): string | null {
   const places = process.env.VIDEO_STUDIO_CLAUDE_PATH
     ? [process.env.VIDEO_STUDIO_CLAUDE_PATH]
-    : [...(process.env.PATH ?? "").split(":"), path.join(os.homedir(), ".local/bin"), "/opt/homebrew/bin", "/usr/local/bin"].filter(Boolean).map((d) => path.join(d, "claude"));
+    : [...(process.env.PATH ?? "").split(path.delimiter), path.join(os.homedir(), ".local/bin"), "/opt/homebrew/bin", "/usr/local/bin"].filter(Boolean).map((d) => path.join(d, process.platform === "win32" ? "claude.exe" : "claude"));
   return places.find((f) => { try { accessSync(f, constants.X_OK); return true; } catch { return false; } }) ?? null;
 }
 
@@ -46,7 +46,7 @@ export const claudeCli: AiProvider = {
       const { out } = await run(["auth", "status"], "", AbortSignal.timeout(15_000));
       return JSON.parse(out).loggedIn
         ? { ready: true, detail: "Uses your Claude plan through Claude Code." }
-        : { ready: false, detail: "Claude Code isn't signed in. Open Terminal, type claude, press Return, and sign in." };
+        : { ready: false, detail: "Claude Code isn't signed in. Open a terminal, type claude, press Return, and sign in." };
     } catch (e) {
       return { ready: false, detail: e instanceof AiError ? e.message : "Claude Code didn't respond. Try again in a moment." };
     }
@@ -78,7 +78,7 @@ export const claudeCli: AiProvider = {
     if (answer.is_error || answer.structured_output === undefined) {
       const said = String(answer.result ?? "").slice(0, 300);
       throw new AiError(/log ?in|authenticat/i.test(said)
-        ? "Claude Code isn't signed in. Open Terminal, type claude, press Return, and sign in."
+        ? "Claude Code isn't signed in. Open a terminal, type claude, press Return, and sign in."
         : `Claude couldn't answer${said ? `: ${said}` : "."}`);
     }
     return answer.structured_output;

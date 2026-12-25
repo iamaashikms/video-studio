@@ -131,7 +131,8 @@ describe("mixing", () => {
 });
 
 describe("listening on the server", () => {
-  it("measures, writes down speech once, and passes on when it isn't set up", async () => {
+  // The stand-in program is a script that Windows can't start directly.
+  it.skipIf(process.platform === "win32")("measures, writes down speech once, and passes on when it isn't set up", async () => {
     const dir = mkdtempSync(path.join(os.tmpdir(), "vs-speech-")), fake = path.join(dir, "python"), count = path.join(dir, "count");
     writeFileSync(fake, `#!/bin/sh\ncase "$3" in check) echo '{"ready":true}';; *) cat >/dev/null; echo x >> "${count}"; echo '{"language":"en","words":[{"text":"Hello","from":0.5,"to":0.9}]}';; esac\n`);
     chmodSync(fake, 0o755);

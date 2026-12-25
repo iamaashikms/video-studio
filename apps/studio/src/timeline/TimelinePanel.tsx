@@ -7,6 +7,7 @@ import { addAsset, assetMap, deleteSelected, player, project, run, seek, select,
 import { timelineBeats } from "../../../../packages/sound/mix.ts";
 import { usePlan } from "../storyboard/plan.ts";
 import { ClipBody, ROW } from "./ClipView.tsx";
+import { MAC } from "../project/formats.ts";
 
 const HEAD = 200, RULER = 26, SNAP_PX = 8;
 type Drag = { mode: "move" | "start" | "end"; clip: Clip; draft: Project; ghost: { left: number; top: number; width: number; height: number } | null; snapAt: number | null };
@@ -138,7 +139,7 @@ export function TimelinePanel() {
       started = true;
       const s = scroller.current!, edge = s.getBoundingClientRect();
       if (m.clientX > edge.right - 30) s.scrollLeft += 14; else if (m.clientX < edge.left + HEAD + 20) s.scrollLeft -= 14;
-      const delta = frameAt(m.clientX) - startFrame, free = snapping && !m.metaKey;
+      const delta = frameAt(m.clientX) - startFrame, free = snapping && !m.metaKey && !m.ctrlKey;
       let snapAt: number | null = null;
       if (mode === "move") {
         let start = clip.start + delta;
@@ -182,7 +183,7 @@ export function TimelinePanel() {
       <div className="flex h-10 shrink-0 items-center gap-1 border-b border-line bg-panel px-3">
         <button className="btn px-2 py-1" title="Split the clip at the playhead (S)" onClick={splitAtPlayhead}><Scissors size={14} /> Split</button>
         <button className="btn px-2 py-1" disabled={!selected} title="Delete the selected clip (⌫)" onClick={deleteSelected}><Trash2 size={14} /> Delete</button>
-        <label className="ml-3 flex items-center gap-1.5 text-dim" title="Clips stick to each other and the playhead. Hold ⌘ while dragging to turn this off for a moment."><input type="checkbox" checked={snapping} onChange={(e) => setSnapping(e.target.checked)} /> Snap</label>
+        <label className="ml-3 flex items-center gap-1.5 text-dim" title={`Clips stick to each other and the playhead. Hold ${MAC ? "⌘" : "Ctrl"} while dragging to turn this off for a moment.`}><input type="checkbox" checked={snapping} onChange={(e) => setSnapping(e.target.checked)} /> Snap</label>
         <label className="ml-3 flex items-center gap-1 text-dim"><Plus size={14} aria-hidden /><select aria-label="Add a track" className="bg-transparent" value="" onChange={(e) => {
           const type = e.target.value as Track["type"], label = { video: "Overlay", audio: "Audio", text: "Titles" }[type];
           run({ type: "addTrack", trackType: type, name: `${label} ${p.tracks.filter((t) => t.type === type).length + 1}` });

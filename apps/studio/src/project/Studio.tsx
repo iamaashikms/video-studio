@@ -10,6 +10,7 @@ import { ExportDialog, useExportJobs } from "./ExportDialog.tsx";
 import { Overlay } from "./Overlay.tsx";
 import { openOverlay } from "./versions.ts";
 import { ShapeBar } from "./ShapeBar.tsx";
+import { MOD, SHIFT_MOD } from "./formats.ts";
 
 function useShortcuts() {
   useEffect(() => {
@@ -63,8 +64,8 @@ export function Studio() {
           onBlur={() => { if (name?.trim() && name.trim() !== p.name) run({ type: "updateProject", patch: { name: name.trim() } }); setName(null); }} />
         <SaveStatus />
         <span className="flex-1" />
-        <button className="icon-btn" disabled={!canUndo} onClick={undoEdit} title="Undo (⌘Z)" aria-label="Undo"><Undo2 size={17} /></button>
-        <button className="icon-btn" disabled={!canRedo} onClick={redoEdit} title="Redo (⇧⌘Z)" aria-label="Redo"><Redo2 size={17} /></button>
+        <button className="icon-btn" disabled={!canUndo} onClick={undoEdit} title={`Undo (${MOD}Z)`} aria-label="Undo"><Undo2 size={17} /></button>
+        <button className="icon-btn" disabled={!canRedo} onClick={redoEdit} title={`Redo (${SHIFT_MOD}Z)`} aria-label="Redo"><Redo2 size={17} /></button>
         <button className="icon-btn" title="Versions: save, compare and go back" aria-label="Versions" onClick={() => openOverlay({ kind: "versions" })}><History size={17} /></button>
         <button className="icon-btn" title="Templates: reuse the cuts and looks of a video" aria-label="Templates" onClick={() => openOverlay({ kind: "templates", pick: null })}><LayoutTemplate size={17} /></button>
         <ShapeBar />

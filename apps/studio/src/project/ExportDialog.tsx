@@ -117,7 +117,7 @@ function Job({ job, onGo }: { job: ExportJob; onGo: () => void }) {
       {job.status === "done" && job.result && <>
         <p className="break-words text-dim">{job.result.width} × {job.result.height} · {time(job.result.seconds, 1)} · {(job.result.bytes / 1e6).toFixed(1)} MB · made in {job.result.took < 1.5 ? "1 second" : `${Math.round(job.result.took)} seconds`}{job.drawn && job.drawn.frames < job.drawn.of && `, ${Math.round((1 - job.drawn.frames / job.drawn.of) * 100)}% reused`}</p>
         {job.report.length ? <Findings list={job.report} onGo={onGo} /> : <p className="flex gap-2"><CircleCheck size={15} className="mt-0.5 text-lamp" /> Checked: picture, sound and length are fine.</p>}
-        <button className="btn" onClick={() => attempt(api(`/api/exports/${job.id}/reveal`, "POST", {}))}><FolderOpen size={15} /> Show in Finder</button></>}
+        <button className="btn" onClick={() => attempt(api(`/api/exports/${job.id}/reveal`, "POST", {}))}><FolderOpen size={15} /> Show in folder</button></>}
       {job.status === "failed" && <><p className="text-bad">This export didn't finish.</p><p className="break-words text-dim">{job.error}</p></>}
       {job.status === "cancelled" && <p className="text-dim">Cancelled. No file was made.</p>}
     </li>

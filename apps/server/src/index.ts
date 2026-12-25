@@ -1,5 +1,4 @@
 import express, { type NextFunction, type Request, type Response } from "express";
-import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { createWriteStream } from "node:fs";
 import { mkdir, readFile, rename, rm } from "node:fs/promises";
@@ -9,6 +8,7 @@ import { pipeline } from "node:stream/promises";
 import { z } from "zod";
 import { CATEGORIES, newId, type Asset } from "../../../packages/project-schema/index.ts";
 import { cacheFile } from "../../../packages/media-engine/index.ts";
+import { reveal } from "../../../packages/media-engine/platform.ts";
 import { PlanRequest, direct, type PlanResult } from "../../../packages/agent-orchestrator/director.ts";
 import { measureColours } from "../../../packages/agent-orchestrator/colour.ts";
 import { ExportProfile } from "../../../packages/export/profiles.ts";
@@ -250,7 +250,7 @@ app.delete("/api/exports/:job", (req, res) => void res.json(cancelExport(param(r
 app.post("/api/exports/:job/reveal", (req, res) => {
   const job = exportStatus(param(req, "job"));
   if (job.status !== "done") throw new HttpError(400, "The export hasn't finished.");
-  spawn("open", ["-R", path.join(projectDir(job.projectId), "exports", job.file)]);
+  reveal(path.join(projectDir(job.projectId), "exports", job.file));
   res.json({});
 });
 app.use("/api", () => { throw new HttpError(404, "Not found."); });
