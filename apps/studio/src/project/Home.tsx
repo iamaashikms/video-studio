@@ -1,3 +1,4 @@
+/** The first screen: starting a video and opening an earlier one. */
 import { Film, Plus } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { Project } from "../../../../packages/project-schema/index.ts";

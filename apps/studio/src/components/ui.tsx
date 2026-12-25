@@ -1,3 +1,4 @@
+/** Small shared controls: dialogs, number boxes, sliders, choices and labelled rows. */
 import { X } from "lucide-react";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 

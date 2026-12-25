@@ -1,3 +1,4 @@
+/** The list of imported files: adding, sorting, searching by content, and putting them on the timeline. */
 import { AudioLines, Eye, ImageIcon, Plus, RotateCcw, Trash2 } from "lucide-react";
 import { sourceTime, usePlan } from "../storyboard/plan.ts";
 import { MomentThumb } from "../storyboard/PlanPanel.tsx";

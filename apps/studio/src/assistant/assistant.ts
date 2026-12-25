@@ -1,3 +1,4 @@
+/** State behind the Assistant and Activity tabs: sending instructions, following the steps, and applying the answer as one undo step. */
 import { create } from "zustand";
 import type { AssistResult, TaskEvent } from "../../../../packages/agent-orchestrator/assist.ts";
 import type { Project } from "../../../../packages/project-schema/index.ts";

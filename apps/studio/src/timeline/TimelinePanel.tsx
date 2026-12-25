@@ -1,3 +1,4 @@
+/** The timeline: tracks, dragging, trimming, snapping, zooming and the playhead. */
 import { BetweenVerticalStart, Blend, Eye, EyeOff, Headphones, Lock, LockOpen, Magnet, Plus, Scissors, Trash2, Volume2, VolumeX, X, ZoomIn, ZoomOut } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { clipEnd, findClip, projectDuration, type Clip, type Project, type Track } from "../../../../packages/project-schema/index.ts";

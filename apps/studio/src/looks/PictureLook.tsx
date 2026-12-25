@@ -1,3 +1,4 @@
+/** Colour, looks, LUTs, effects and transitions of a clip, and the same for the whole video. */
 import { Blend, LoaderCircle, Upload, WandSparkles } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { create } from "zustand";

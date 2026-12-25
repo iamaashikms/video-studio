@@ -1,3 +1,4 @@
+/** Looking at footage and planning a storyboard, with a stand-in for the AI. */
 import { chmodSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";

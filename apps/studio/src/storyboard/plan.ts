@@ -1,3 +1,4 @@
+/** State behind the Plan tab: looking at footage, planning, and building the timeline from the plan. */
 import { useMemo } from "react";
 import { create } from "zustand";
 import { buildBoard, type PlanResult } from "../../../../packages/agent-orchestrator/director.ts";

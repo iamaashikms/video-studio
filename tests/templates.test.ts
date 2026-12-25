@@ -1,3 +1,4 @@
+/** Making, filling and suggesting clips for templates. */
 import { describe, expect, it } from "vitest";
 import { Project, clipEnd, projectDuration } from "../packages/project-schema/index.ts";
 import { applyCommand, type Command } from "../packages/timeline-engine/index.ts";

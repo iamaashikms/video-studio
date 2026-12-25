@@ -1,3 +1,4 @@
+/** The size, position and movement settings of a clip. */
 import { Plus, X } from "lucide-react";
 import { EASES, type Key } from "../../../../packages/project-schema/index.ts";
 import { MOVES, placeAt, poseAt, tidyKeys, type Placed, type Pose } from "../../../../packages/project-schema/pose.ts";

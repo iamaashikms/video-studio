@@ -1,3 +1,4 @@
+/** Compares the user's video with a reference video. */
 import { Player, type PlayerRef } from "@remotion/player";
 import { LoaderCircle, Pause, Play } from "lucide-react";
 import { useMemo, useRef, useState } from "react";

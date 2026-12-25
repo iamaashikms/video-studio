@@ -1,3 +1,4 @@
+/** The Sound tab: captions, cutting to the beat, and balancing. */
 import { Captions, Download, LoaderCircle, Music, Scissors, SlidersHorizontal, Square } from "lucide-react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { CAPTIONS, clipEnd, type TextClip } from "../../../../packages/project-schema/index.ts";

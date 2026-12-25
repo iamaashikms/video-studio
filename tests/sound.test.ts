@@ -1,3 +1,4 @@
+/** Captions, beats, balancing and speech, with a stand-in for the speech program. */
 import { chmodSync, mkdtempSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";

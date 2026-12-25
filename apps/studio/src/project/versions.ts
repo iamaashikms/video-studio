@@ -1,3 +1,4 @@
+/** Saving, reading and going back to versions, and which window is open on top. */
 import { create } from "zustand";
 import type { VersionInfo } from "../../../server/src/versions.ts";
 import type { Project } from "../../../../packages/project-schema/index.ts";

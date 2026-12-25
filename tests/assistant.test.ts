@@ -1,3 +1,4 @@
+/** Editing by typing: allowed operations, what the AI is told, and the server and Claude Code connection with a stand-in program. */
 import { chmodSync, mkdtempSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";

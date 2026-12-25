@@ -1,3 +1,4 @@
+/** Draws pieces of the video and its soundtrack to files, with several copies of Chrome at once. */
 import { bundle } from "@remotion/bundler";
 import { makeCancelSignal, openBrowser, renderMedia, selectComposition } from "@remotion/renderer";
 import { createHash } from "node:crypto";

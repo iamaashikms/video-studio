@@ -1,3 +1,4 @@
+/** The tabs on the right: Edit, Plan, Sound, Assistant and Activity. */
 import { useEffect } from "react";
 import { ActivityPanel } from "../agent-activity/ActivityPanel.tsx";
 import { AssistantPanel } from "../assistant/AssistantPanel.tsx";

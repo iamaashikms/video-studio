@@ -1,3 +1,4 @@
+/** A small sample project that many tests start from. */
 import { createProject, type Asset, type Project } from "../packages/project-schema/index.ts";
 import { applyCommand, clipFromAsset, newTextClip, type Command } from "../packages/timeline-engine/index.ts";
 

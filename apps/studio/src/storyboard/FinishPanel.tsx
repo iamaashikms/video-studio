@@ -1,3 +1,4 @@
+/** "Finishing touches" in the Plan tab. */
 import { Columns2, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { create } from "zustand";

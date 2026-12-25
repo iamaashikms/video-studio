@@ -1,3 +1,4 @@
+/** The Assistant tab: the conversation, what each answer changed, and approving or undoing it. */
 import { ArrowUp, Check, Columns2, LoaderCircle, Square, Undo2, X } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { clipEnd, findClip } from "../../../../packages/project-schema/index.ts";

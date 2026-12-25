@@ -1,3 +1,4 @@
+/** Two versions of the video side by side. */
 import { Player, type PlayerRef } from "@remotion/player";
 import { Pause, Play } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";

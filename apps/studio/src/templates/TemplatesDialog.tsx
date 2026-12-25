@@ -1,3 +1,4 @@
+/** Choosing a template, filling its slots with clips, and saving the user's own. */
 import { Image, LayoutTemplate, Music, Plus, Trash2, Wand2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { BUILT_IN } from "../../../../packages/templates/builtin.ts";

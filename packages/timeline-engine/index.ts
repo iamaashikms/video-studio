@@ -1,5 +1,5 @@
 /**
- * Every edit, whether from the mouse or (later) an AI agent, is one of these
+ * Every edit, whether from the mouse or an AI agent, is one of these
  * commands. `applyCommand` never changes its input: it returns a new, validated
  * project or throws an EditError with a message that can be shown to the user.
  */

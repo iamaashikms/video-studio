@@ -1,3 +1,4 @@
+/** The Plan tab: the brief, reference videos, and the storyboard before it becomes a timeline. */
 import { ArrowDown, ArrowUp, Clapperboard, Columns2, Eye, LoaderCircle, Music, Square, Undo2, X } from "lucide-react";
 import { useRef, useState } from "react";
 import { boardSeconds, pace, sceneSeconds, type Aspect, type Storyboard } from "../../../../packages/project-schema/footage.ts";

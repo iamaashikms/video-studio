@@ -1,6 +1,6 @@
 /**
  * Starts Video Studio and opens it in the browser, on macOS, Linux and Windows.
- * The files people double-click all run this. Sets itself up the first time.
+ * The launchers people double-click all run this. Sets itself up the first time.
  * PORT picks another port; NO_OPEN=1 leaves the browser alone.
  */
 import { spawn, spawnSync } from "node:child_process";

@@ -1,3 +1,4 @@
+/** The export queue: draws what changed, puts the file together, checks it, and reports progress. One export at a time. */
 import { mkdir, readdir, rename, rm, stat, utimes } from "node:fs/promises";
 import path from "node:path";
 import { checkFile, checkProject, type Finding } from "../../../packages/export/check.ts";

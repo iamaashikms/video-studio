@@ -1,3 +1,4 @@
+/** The state of the open video: timeline with undo, files, selection, saving. Every edit goes through `run` or `runAll` here. */
 import type { PlayerRef } from "@remotion/player";
 import { create } from "zustand";
 import { CAPTIONS, findClip, projectDuration, type Asset, type Category, type Clip, type Project, type Track } from "../../../packages/project-schema/index.ts";
