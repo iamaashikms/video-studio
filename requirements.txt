@@ -1,0 +1,5 @@
+# Python packages, installed into .venv by "npm run setup". Everything except these features works without them.
+# Captions from speech
+faster-whisper==1.2.1
+# iPhone photos (HEIC) on Linux and Windows
+pillow-heif>=1.1,<2

@@ -3,6 +3,7 @@ import type { AssistResult, TaskEvent } from "../../../../packages/agent-orchest
 import type { Project } from "../../../../packages/project-schema/index.ts";
 import { applyCommand, compare, overHandMade, type Command } from "../../../../packages/timeline-engine/index.ts";
 import { api } from "../api.ts";
+import { MOD } from "../project/formats.ts";
 import { checkpoint } from "../project/versions.ts";
 import { assetMap, notify, project, runAll, setRange, shown, undoEdit, usePlayhead, useStudio } from "../store.ts";
 
@@ -94,7 +95,7 @@ export function applyEdit(agent: string, label: string, make: () => Command[], q
     runAll(make(), { actor: agent, instruction: agent === "You" ? undefined : label, reason: undefined });
     const changes = compare(before, shown());
     log({ ...entry, status: "completed", detail: `${changes.length} change${changes.length === 1 ? "" : "s"} made`, changes });
-    if (!quiet) notify(`${label}: done. Undo with ⌘Z.`);
+    if (!quiet) notify(`${label}: done. Undo with ${MOD}Z.`);
   } catch (e) {
     log({ ...entry, status: "failed", detail: (e as Error).message, changes: [] });
     notify((e as Error).message, true);

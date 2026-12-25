@@ -5,3 +5,6 @@ export const FORMATS = [
 ] as const;
 export const formatOf = (w: number, h: number) => FORMATS.find((f) => f.width === w && f.height === h)?.id ?? "custom";
 export const validSide = (n: number) => Number.isInteger(n) && n >= 240 && n <= 4096 && n % 2 === 0;
+
+/** Names of the shortcut keys on this computer. */
+export const MAC = /Mac/.test(navigator.platform), MOD = MAC ? "⌘" : "Ctrl+", SHIFT_MOD = MAC ? "⇧⌘" : "Ctrl+Shift+";

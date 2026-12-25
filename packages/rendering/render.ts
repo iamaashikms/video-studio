@@ -1,10 +1,11 @@
 import { bundle } from "@remotion/bundler";
 import { makeCancelSignal, openBrowser, renderMedia, selectComposition } from "@remotion/renderer";
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { rename, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import { APPLE_VIDEO, GRAPHICS, chrome } from "../media-engine/platform.ts";
 import type { TimelineProps } from "./Timeline.tsx";
 
 let bundled: Promise<string> | null = null;
@@ -20,11 +21,11 @@ export const ENGINE = (() => {
   return h.update(readFileSync(path.join(root, "../package.json"))).digest("hex").slice(0, 16);
 })();
 
-const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+const CHROME = chrome();
 /** Uses the Chrome that's already installed; otherwise Remotion fetches its own copy. */
 const browser = {
-  ...(existsSync(CHROME) ? { browserExecutable: CHROME, chromeMode: "chrome-for-testing" as const } : {}),
-  chromiumOptions: { gl: "angle" as const },
+  ...(CHROME ? { browserExecutable: CHROME, chromeMode: "chrome-for-testing" as const } : {}),
+  chromiumOptions: { gl: GRAPHICS },
 };
 
 /**
@@ -66,8 +67,10 @@ export async function renderPieces(opts: {
               scale: opts.short / Math.min(composition.width, composition.height), onProgress: ({ renderedFrames }) => count(piece, renderedFrames), ...how,
             });
             // Kept far above the final quality, because the finished file is made from this.
-            await draw({ hardwareAcceleration: "required", videoBitrate: `${Math.round(50 * Math.max(0.4, (opts.short / 1080) ** 1.3))}M` })
-              .catch((e) => { both.throwIfAborted(); console.warn("The graphics chip couldn't encode this piece, using the processor:", (e as Error).message.slice(0, 200)); return draw({ hardwareAcceleration: "disable", crf: 12, x264Preset: "veryfast" }); });
+            const processor = () => draw({ hardwareAcceleration: "disable", crf: 12, x264Preset: "veryfast" });
+            if (!APPLE_VIDEO) await processor();
+            else await draw({ hardwareAcceleration: "required", videoBitrate: `${Math.round(50 * Math.max(0.4, (opts.short / 1080) ** 1.3))}M` })
+              .catch((e) => { both.throwIfAborted(); console.warn("The graphics chip couldn't encode this piece, using the processor:", (e as Error).message.slice(0, 200)); return processor(); });
             count(piece, piece.to - piece.from);
           }
           await rename(partial, target);

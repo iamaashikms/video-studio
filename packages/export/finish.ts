@@ -2,6 +2,7 @@
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import { run } from "../media-engine/index.ts";
+import { APPLE_VIDEO } from "../media-engine/platform.ts";
 import type { ExportProfile } from "./profiles.ts";
 
 export type Heard = { lufs: number | null; peak: number | null };
@@ -32,7 +33,7 @@ export async function finish(opts: {
   inset: boolean; fps: number; frames: number; gentle: boolean; signal: AbortSignal; onProgress: (fraction: number) => void;
 }) {
   const { profile, size: { width: w, height: h }, signal, sound } = opts, seconds = opts.frames / opts.fps;
-  await writeFile(opts.list, opts.pieces.map((p) => `file '${path.resolve(p).replaceAll("'", "'\\''")}'\n`).join(""));
+  await writeFile(opts.list, opts.pieces.map((p) => `file '${path.resolve(p).replaceAll("\\", "/").replaceAll("'", "'\\''")}'\n`).join(""));
   const time = `setpts=N/(${opts.fps}*TB)`, tidy = "setsar=1,format=yuv420p";
   const fitted = `scale=${w}:${h}:force_original_aspect_ratio=decrease:force_divisible_by=2:flags=lanczos`;
   const picture = !opts.inset ? `[0:v]${time},scale=${w}:${h}:flags=lanczos,${tidy}[v]`
@@ -55,6 +56,6 @@ export async function finish(opts: {
     ...codec, "-g", String(Math.round(opts.fps * 2)), "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv",
     "-c:a", "aac", "-b:a", small ? "128k" : "320k", "-ar", "48000", "-ac", "2", "-map_metadata", "-1", "-movflags", "+faststart", opts.output,
   ], { signal, onSeconds: (s) => opts.onProgress(Math.min(1, s / seconds)) });
-  if (profile.codec === "h265" || pixels > 1.5) await encode(hardware).catch((e) => { signal.throwIfAborted(); console.warn("Hardware encoding wasn't possible:", (e as Error).message.slice(0, 200)); return encode(software); });
+  if (APPLE_VIDEO && (profile.codec === "h265" || pixels > 1.5)) await encode(hardware).catch((e) => { signal.throwIfAborted(); console.warn("Hardware encoding wasn't possible:", (e as Error).message.slice(0, 200)); return encode(software); });
   else await encode(software);
 }

@@ -7,6 +7,7 @@ import { PlanPanel } from "../storyboard/PlanPanel.tsx";
 import { openPlan } from "../storyboard/plan.ts";
 import { SoundPanel } from "../sound/SoundPanel.tsx";
 import { useStudio } from "../store.ts";
+import { MOD } from "./formats.ts";
 
 const TABS = [["edit", "Edit"], ["plan", "Plan"], ["sound", "Sound"], ["assistant", "Assistant"], ["activity", "Activity"]] as const;
 
@@ -19,7 +20,7 @@ export function Sidebar() {
     <aside aria-label="Edit, plan, sound, assistant and activity" className="flex min-h-0 flex-col border-l border-line bg-panel">
       <div role="tablist" className="flex shrink-0 gap-1 border-b border-line p-1.5">
         {TABS.map(([t, name]) => (
-          <button key={t} role="tab" aria-selected={tab === t} title={t === "assistant" ? "Assistant (⌘K)" : undefined} onClick={() => useAssistant.setState({ tab: t })}
+          <button key={t} role="tab" aria-selected={tab === t} title={t === "assistant" ? `Assistant (${MOD}K)` : undefined} onClick={() => useAssistant.setState({ tab: t })}
             className={`relative flex-auto rounded-md px-1.5 py-1 font-medium ${tab === t ? "bg-line" : "text-dim hover:text-ink"}`}>
             {name}{tab !== t && (busyTab === t || (t === "assistant" && waiting)) && <span className="absolute top-1 right-1.5 size-1.5 rounded-full bg-lamp"><span className="sr-only">{t === "assistant" && waiting ? "needs your approval" : "working"}</span></span>}
           </button>

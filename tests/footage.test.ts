@@ -86,7 +86,8 @@ describe("storyboard", () => {
   });
 });
 
-it("measures real files, looks once, plans, and keeps the plan", async () => {
+// The stand-in program is a script that Windows can't start directly.
+it.skipIf(process.platform === "win32")("measures real files, looks once, plans, and keeps the plan", async () => {
   const dir = mkdtempSync(path.join(os.tmpdir(), "video-studio-cli-")), cli = path.join(dir, "claude"), calls = path.join(dir, "calls");
   writeFileSync(calls, "");
   // Stands in for Claude Code: checks that it is sent real JPEGs, and answers from what it is given.

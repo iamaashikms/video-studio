@@ -1,21 +1,21 @@
 /**
  * Offline speech recognition through faster-whisper, a free Python program.
- * It looks in VIDEO_STUDIO_PYTHON, then in a `.venv` folder in or next to the app.
+ * `npm run setup` installs it; platform.ts knows where to look for it.
  */
 import { spawn } from "node:child_process";
 import path from "node:path";
 import type { Asset } from "../project-schema/index.ts";
 import { AiError, type Transcriber } from "../agent-orchestrator/provider.ts";
-import { cacheFile, exists, run } from "./index.ts";
+import { cacheFile, run } from "./index.ts";
+import { python as findPython } from "./platform.ts";
 
-const APP = path.join(import.meta.dirname, "../..");
 const MODEL = process.env.VIDEO_STUDIO_SPEECH_MODEL ?? "small";
-const MISSING = "Speech recognition isn't set up on this computer. The README explains how, under \"Speech recognition\".";
+const MISSING = "Speech recognition isn't set up on this computer. Run \"npm run setup\" in the app's folder to add it; the README explains how.";
 
-async function python(): Promise<string> {
-  const places = process.env.VIDEO_STUDIO_PYTHON ? [process.env.VIDEO_STUDIO_PYTHON] : [path.join(APP, ".venv/bin/python"), path.join(APP, "../.venv/bin/python")];
-  for (const p of places) if (await exists(p)) return p;
-  throw new AiError(MISSING);
+function python(): string {
+  const found = findPython();
+  if (!found) throw new AiError(MISSING);
+  return found;
 }
 function script(program: string, args: string[], input: Buffer, signal?: AbortSignal): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -34,11 +34,11 @@ export const whisper: Transcriber = {
   id: "faster-whisper",
   name: "Whisper, on this computer",
   async check() {
-    try { await script(await python(), ["check", MODEL], Buffer.alloc(0), AbortSignal.timeout(30_000)); return { ready: true, detail: "Runs on this computer. Sound is never sent anywhere." }; }
+    try { await script(python(), ["check", MODEL], Buffer.alloc(0), AbortSignal.timeout(30_000)); return { ready: true, detail: "Runs on this computer. Sound is never sent anywhere." }; }
     catch (e) { return { ready: false, detail: e instanceof AiError ? e.message : MISSING }; }
   },
   async transcribe(dir: string, asset: Asset, language: string, signal: AbortSignal) {
-    const program = await python();
+    const program = python();
     const pcm = await run("ffmpeg", ["-nostdin", "-v", "error", "-i", cacheFile(dir, asset.id, asset.kind === "video" ? "proxy.mp4" : "proxy.m4a"), "-map", "0:a:0", "-ac", "1", "-ar", "16000", "-f", "f32le", "pipe:1"], { signal });
     try { return JSON.parse(await script(program, ["listen", MODEL, language], pcm, signal)); }
     catch (e) {

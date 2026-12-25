@@ -27,8 +27,8 @@ beforeAll(async () => {
 
   // iPhone-style: HDR HEVC, stored sideways with a rotation tag. Upright it is red on top, blue below.
   ff("-f", "lavfi", "-i", "color=red:s=960x1080:r=30:d=3", "-f", "lavfi", "-i", "color=blue:s=960x1080:r=30:d=3", "-f", "lavfi", "-i", "sine=300:d=3",
-    "-filter_complex", "[0][1]hstack,format=p010le,setparams=color_primaries=bt2020:color_trc=arib-std-b67:colorspace=bt2020nc[v]", "-map", "[v]", "-map", "2",
-    "-c:v", "hevc_videotoolbox", "-profile:v", "main10", "-tag:v", "hvc1", "-b:v", "8M", "-c:a", "aac", f("flat.mov"));
+    "-filter_complex", "[0][1]hstack,format=yuv420p10le,setparams=color_primaries=bt2020:color_trc=arib-std-b67:colorspace=bt2020nc[v]", "-map", "[v]", "-map", "2",
+    "-c:v", "libx265", "-pix_fmt", "yuv420p10le", "-x265-params", "log-level=error", "-tag:v", "hvc1", "-c:a", "aac", f("flat.mov"));
   ff("-display_rotation", "-90", "-i", f("flat.mov"), "-c", "copy", f("phone.mov"));
   ff("-f", "lavfi", "-i", "color=green:s=1280x720:r=24:d=3", "-c:v", "libx264", "-pix_fmt", "yuv420p", f("landscape.mp4"));
   ff("-f", "lavfi", "-i", "color=yellow:s=640x640:r=25:d=2", "-c:v", "libvpx-vp9", "-deadline", "realtime", f("web.webm"));

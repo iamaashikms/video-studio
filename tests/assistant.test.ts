@@ -99,7 +99,8 @@ describe("assist", () => {
   });
 });
 
-it("runs through the server and the Claude Code connection, including sign-in problems", async () => {
+// The stand-in program is a script that Windows can't start directly.
+it.skipIf(process.platform === "win32")("runs through the server and the Claude Code connection, including sign-in problems", async () => {
   const dir = mkdtempSync(path.join(os.tmpdir(), "video-studio-cli-")), cli = path.join(dir, "claude");
   writeFileSync(cli, `#!/usr/bin/env node
 let input = ""; process.stdin.on("data", (d) => input += d).on("end", () => {

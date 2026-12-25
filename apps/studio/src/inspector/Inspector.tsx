@@ -6,6 +6,7 @@ import { cutsInside, sourceTime, splitAtCuts, usePlan } from "../storyboard/plan
 import { PictureLook, WholeVideo } from "../looks/PictureLook.tsx";
 import { TextDesign } from "../looks/TextDesigns.tsx";
 import { ShapeNote } from "../project/ShapeBar.tsx";
+import { MAC, MOD, SHIFT_MOD } from "../project/formats.ts";
 import { deleteSelected, notify, run, seek, usePlayhead, useProject, useShape, useShown, useStudio } from "../store.ts";
 import { Movement, Placement } from "./Movement.tsx";
 
@@ -13,7 +14,8 @@ const MOVES: Record<(typeof ENTRANCES)[number] | (typeof EXITS)[number] | (typeo
   none: "None", rise: "Rise up", typewriter: "Typewriter", words: "Word by word", pop: "Pop", slide: "Slide in", blur: "Out of focus", stretch: "Letters spread", glitch: "Glitch",
   drop: "Drop away", shrink: "Shrink", shake: "Shake", flicker: "Flicker", drift: "Drift",
 };
-const FONTS = ["Helvetica Neue", "Avenir Next", "Futura", "Gill Sans", "Impact", "Copperplate", "Georgia", "Baskerville", "Didot", "American Typewriter", "Courier New", "Marker Felt", "Chalkduster"];
+/** Fonts that come with this kind of computer. A video made elsewhere keeps its font name and shows the nearest standard font. */
+const FONTS = !MAC ? ["Arial", "Impact", "Georgia", "Times New Roman", "Courier New", "Trebuchet MS", "Verdana", "Comic Sans MS"] : ["Helvetica Neue", "Avenir Next", "Futura", "Gill Sans", "Impact", "Copperplate", "Georgia", "Baskerville", "Didot", "American Typewriter", "Courier New", "Marker Felt", "Chalkduster"];
 
 function ClipPanel({ clip, track }: { clip: Clip; track: Track }) {
   const p = useProject(), own = useShape();
@@ -30,7 +32,7 @@ function ClipPanel({ clip, track }: { clip: Clip; track: Track }) {
       <div className="flex items-center gap-1 border-b border-line px-4 py-3">
         <h2 className="min-w-0 flex-1 truncate font-semibold" title={clip.name}>{clip.kind === "text" ? (clip.words ? "Caption" : "Text") : clip.name}</h2>
         <button className={`icon-btn ${clip.locked ? "text-lamp!" : ""}`} disabled={track.locked} aria-pressed={clip.locked} title={clip.locked ? "Unlock this clip" : "Lock this clip, so nothing can change it"} aria-label="Lock this clip" onClick={() => run({ type: "updateClip", clipId: clip.id, patch: { locked: !clip.locked } })}>{clip.locked ? <Lock size={15} /> : <LockOpen size={15} />}</button>
-        <button className="icon-btn" disabled={fixed} title="Duplicate (⌘D)" aria-label="Duplicate" onClick={() => run({ type: "duplicateClip", clipId: clip.id })}><Copy size={15} /></button>
+        <button className="icon-btn" disabled={fixed} title={`Duplicate (${MOD}D)`} aria-label="Duplicate" onClick={() => run({ type: "duplicateClip", clipId: clip.id })}><Copy size={15} /></button>
         <button className="icon-btn" disabled={fixed} title="Delete (⌫)" aria-label="Delete clip" onClick={deleteSelected}><Trash2 size={15} /></button>
       </div>
       {track.locked && <p className="px-4 pt-3 text-lamp">This track is locked. Unlock it to make changes.</p>}
@@ -142,7 +144,7 @@ function ProjectPanel() {
       <WholeVideo />
       <Group title="Shortcuts">
         <dl className="grid grid-cols-[1fr_auto] gap-y-1.5 text-dim">
-          {[["Play or pause", "Space"], ["Ask the assistant", "⌘K"], ["Split clip", "S"], ["Delete clip", "⌫"], ["Duplicate clip", "⌘D"], ["Undo", "⌘Z"], ["Redo", "⇧⌘Z"], ["Step one frame", "← →"], ["Jump one second", "⇧← ⇧→"]].map(([a, k]) => <div key={a} className="contents"><dt>{a}</dt><dd className="text-ink">{k}</dd></div>)}
+          {[["Play or pause", "Space"], ["Ask the assistant", `${MOD}K`], ["Split clip", "S"], ["Delete clip", "⌫"], ["Duplicate clip", `${MOD}D`], ["Undo", `${MOD}Z`], ["Redo", `${SHIFT_MOD}Z`], ["Step one frame", "← →"], ["Jump one second", "⇧← ⇧→"]].map(([a, k]) => <div key={a} className="contents"><dt>{a}</dt><dd className="text-ink">{k}</dd></div>)}
         </dl>
       </Group>
     </>
