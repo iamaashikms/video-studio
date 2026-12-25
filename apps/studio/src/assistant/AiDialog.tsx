@@ -1,3 +1,4 @@
+/** "Change AI": picks which AI answers, and which model when it runs on this computer. */
 import { useEffect, useState } from "react";
 import { api } from "../api.ts";
 import { Modal } from "../components/ui.tsx";

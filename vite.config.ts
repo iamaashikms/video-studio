@@ -1,3 +1,4 @@
+/** Builds the interface into dist/ and tells Vitest where the tests are. */
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import path from "node:path";

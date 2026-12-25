@@ -1,3 +1,4 @@
+/** The Activity tab: what the agents are really doing now, and every change ever made to this video. */
 import { CircleAlert, CircleCheck, CircleDashed, CircleHelp, CircleMinus, CircleX, LoaderCircle } from "lucide-react";
 import { useState } from "react";
 import type { LogEntry } from "../../../../packages/project-schema/index.ts";

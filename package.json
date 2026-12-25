@@ -11,6 +11,7 @@
     "build": "vite build",
     "start": "tsx apps/server/src/index.ts",
     "typecheck": "tsc --noEmit",
+    "docs": "node scripts/code-map.mjs",
     "test": "vitest run",
     "test:assistant": "tsx tests/live/assistant.live.ts"
   },

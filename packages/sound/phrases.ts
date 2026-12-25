@@ -1,3 +1,4 @@
+/** Groups recognised words into phrases. */
 import type { Footage } from "../project-schema/footage.ts";
 import { groupWords } from "./captions.ts";
 

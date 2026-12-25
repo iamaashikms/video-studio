@@ -1,3 +1,4 @@
+/** Export: formats, reusing pieces, the quality check, and real files compared frame by frame. */
 import { execFileSync, spawnSync } from "node:child_process";
 import { readdirSync } from "node:fs";
 import path from "node:path";

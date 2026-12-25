@@ -1,3 +1,4 @@
+/** Where the interface starts: shows the home screen or the editor, plus short messages to the user. */
 import { StrictMode, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Home } from "./project/Home.tsx";

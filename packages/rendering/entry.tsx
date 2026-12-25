@@ -1,3 +1,4 @@
+/** Where Remotion starts when it draws an export. */
 import { Composition, registerRoot } from "remotion";
 import { projectDuration } from "../project-schema/index.ts";
 import { Timeline, type TimelineProps } from "./Timeline.tsx";

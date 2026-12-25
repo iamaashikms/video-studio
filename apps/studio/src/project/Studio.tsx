@@ -1,3 +1,4 @@
+/** The editor screen: puts the panels together and handles the keyboard shortcuts. */
 import { ChevronLeft, History, LayoutTemplate, Redo2, Undo2, Upload } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useAssistant } from "../assistant/assistant.ts";

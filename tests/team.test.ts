@@ -1,3 +1,4 @@
+/** Scheduling, finishing touches, and the local AI connection against a stand-in server. */
 import http from "node:http";
 import { afterEach, describe, expect, it } from "vitest";
 import { localAi, localModels, readJson } from "../packages/agent-orchestrator/local.ts";

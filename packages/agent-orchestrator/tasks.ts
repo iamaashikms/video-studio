@@ -1,3 +1,4 @@
+/** What all agents share: reporting real steps, and asking an AI for an answer that is checked before it is used. */
 import { z } from "zod";
 import { EditError } from "../timeline-engine/index.ts";
 import type { AiProvider, Picture } from "./provider.ts";

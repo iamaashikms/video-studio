@@ -1,3 +1,4 @@
+/** Movement points, other shapes, locks and comparing versions. */
 import { describe, expect, it } from "vitest";
 import { compile, type Operation } from "../packages/agent-orchestrator/operations.ts";
 import { checkProject, fitText } from "../packages/export/check.ts";

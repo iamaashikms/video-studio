@@ -1,3 +1,4 @@
+/** Measures how wide text is in the browser. */
 import type { TextClip } from "../../../../packages/project-schema/index.ts";
 
 const pen = document.createElement("canvas").getContext("2d")!;

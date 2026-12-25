@@ -1,6 +1,6 @@
 /**
  * The project format. The timeline stored here is the single source of truth:
- * the UI, the exporter and (later) the AI agents all read and change this data.
+ * the interface, the exporter and the AI agents all read and change this data.
  *
  * Timing rules
  *  - `start` and `duration` are timeline positions in whole frames at project.fps.
@@ -169,7 +169,7 @@ export const Shape = z.strictObject({
 export const LogEntry = z.strictObject({
   id,
   at: z.string(),
-  /** Who made the change. Agents will record their own name here. */
+  /** Who made the change. Agents record their own name here. */
   actor: z.string(),
   label: z.string(),
   command: z.unknown(),

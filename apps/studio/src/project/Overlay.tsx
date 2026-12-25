@@ -1,3 +1,4 @@
+/** Shows whichever large window is open on top of the editor: versions, comparison or templates. */
 import { useEffect } from "react";
 import { player } from "../store.ts";
 import { TemplatesDialog } from "../templates/TemplatesDialog.tsx";

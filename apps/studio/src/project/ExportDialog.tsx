@@ -1,3 +1,4 @@
+/** The export window: formats, the check beforehand, progress, and the finished files. */
 import { AlertTriangle, CircleCheck, FolderOpen, Info, OctagonAlert, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import type { ExportJob } from "../../../server/src/exports.ts";

@@ -1,3 +1,4 @@
+/** The local server: every address the interface talks to. Listed in docs/api.md. The work itself lives in packages/ and in the files next to this one. */
 import express, { type NextFunction, type Request, type Response } from "express";
 import { createHash } from "node:crypto";
 import { createWriteStream } from "node:fs";

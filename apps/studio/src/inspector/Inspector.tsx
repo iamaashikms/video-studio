@@ -1,3 +1,4 @@
+/** The Edit tab: settings of the selected clip, or of the whole video when nothing is selected. */
 import { AlignCenter, AlignLeft, AlignRight, Copy, Lock, LockOpen, Plus, Scissors, Trash2, X } from "lucide-react";
 import { useRef } from "react";
 import { ACCENTS, ENTRANCES, EXITS, LOOPS, findClip, isPicture, volumeAt, type Clip, type TextClip, type Track } from "../../../../packages/project-schema/index.ts";

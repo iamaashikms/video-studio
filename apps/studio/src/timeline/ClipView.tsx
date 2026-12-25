@@ -1,3 +1,4 @@
+/** How one clip looks on the timeline: filmstrip, waveform or text. */
 import { memo, useEffect, useRef, useState } from "react";
 import { PEAKS_PER_SECOND } from "./peaks.ts";
 import type { Footage } from "../../../../packages/project-schema/footage.ts";

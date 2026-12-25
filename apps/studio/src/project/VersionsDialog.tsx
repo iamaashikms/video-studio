@@ -1,3 +1,4 @@
+/** The list of saved versions: saving, naming, comparing, going back. */
 import { Bookmark, Clock, Pencil, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { VersionInfo } from "../../../server/src/versions.ts";

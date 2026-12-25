@@ -1,3 +1,4 @@
+/** The player. It draws the same component as the export, so what is shown is what is exported. */
 import { Player, type PlayerRef } from "@remotion/player";
 import { ChevronFirst, Maximize, Pause, Play, SquareDashed, StepBack, StepForward } from "lucide-react";
 import { useCallback, useMemo, useRef, useState } from "react";

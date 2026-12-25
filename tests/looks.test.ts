@@ -1,3 +1,4 @@
+/** Colour, LUTs, effects and transitions, including real exported pixels. */
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import path from "node:path";

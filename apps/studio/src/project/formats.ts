@@ -1,3 +1,4 @@
+/** The shapes offered for a new video, and small facts about this computer's keyboard. */
 export const FORMATS = [
   { id: "9:16", name: "Portrait", use: "Reels, Shorts, TikTok", width: 1080, height: 1920 },
   { id: "16:9", name: "Landscape", use: "YouTube, TV", width: 1920, height: 1080 },

@@ -1,3 +1,4 @@
+/** Ready-made titles and the user's own saved text designs. */
 import { Trash2, Type } from "lucide-react";
 import { useEffect, useState } from "react";
 import { create } from "zustand";

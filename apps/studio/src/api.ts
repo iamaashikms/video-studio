@@ -1,3 +1,4 @@
+/** Talking to the local server: requests, uploads with progress, and the shapes of the answers. */
 import type { Asset, Category, Project } from "../../../packages/project-schema/index.ts";
 
 export class ApiError extends Error { constructor(public status: number, m: string) { super(m); } }

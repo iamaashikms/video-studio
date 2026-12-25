@@ -1,3 +1,4 @@
+/** Every basic timeline edit, undo and redo, and opening older projects. */
 import { describe, expect, it } from "vitest";
 import { createProject, loadProject, projectDuration, isAudible, type Asset, type Project } from "../packages/project-schema/index.ts";
 import { applyCommand, clipFromAsset, commit, newTextClip, redo, startHistory, undo, type Command } from "../packages/timeline-engine/index.ts";

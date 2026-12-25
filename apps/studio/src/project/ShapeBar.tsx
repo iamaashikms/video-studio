@@ -1,3 +1,4 @@
+/** The menu for versions in other shapes, such as square or landscape. */
 import { Trash2 } from "lucide-react";
 import { fitText } from "../../../../packages/export/check.ts";
 import { newId, type Shape } from "../../../../packages/project-schema/index.ts";
