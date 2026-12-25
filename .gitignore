@@ -1,0 +1,27 @@
+# Installed or built by "npm run setup"
+node_modules/
+dist/
+.venv/
+__pycache__/
+*.pyc
+
+# The user's own videos, projects and saved settings. Never commit these.
+storage/
+
+# Secrets and personal settings
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+
+# Left behind by tools and systems
+*.log
+*.tmp
+*.partial.*
+*.tsbuildinfo
+coverage/
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/

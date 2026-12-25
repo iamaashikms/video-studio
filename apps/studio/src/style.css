@@ -1,0 +1,40 @@
+@import "tailwindcss";
+
+/* Neutral greys on purpose: a tinted interface changes how footage colours look. */
+@theme {
+  --color-bg: #18181a;
+  --color-panel: #212124;
+  --color-raised: #2c2c30;
+  --color-line: #3a3a3f;
+  --color-ink: #ededf0;
+  --color-dim: #a6a6ae;
+  --color-lamp: #ffb454;
+  --color-lamp-ink: #2a1a02;
+  --color-bad: #ff7a6b;
+  --color-video: #35617f;
+  --color-audio: #2f6b50;
+  --color-text: #6a4f91;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+}
+@layer base {
+html, body, #root { height: 100%; }
+body { background: var(--color-bg); color: var(--color-ink); font-size: 13px; overscroll-behavior: none; }
+button, select, input, textarea { font: inherit; color: inherit; }
+button:not(:disabled), select, label:has(input[type="checkbox"]) { cursor: pointer; }
+button:disabled { opacity: .4; }
+:focus-visible { outline: 2px solid var(--color-lamp); outline-offset: 1px; }
+::selection { background: #ffb45455; }
+* { scrollbar-width: thin; scrollbar-color: #4a4a50 transparent; }
+input[type="range"] { accent-color: var(--color-lamp); height: 16px; }
+progress { appearance: none; border: 0; border-radius: 99px; overflow: hidden; background: var(--color-line); }
+progress::-webkit-progress-bar { background: var(--color-line); }
+progress::-webkit-progress-value { background: var(--color-lamp); }
+progress:indeterminate { animation: waiting 1.2s ease-in-out infinite alternate; }
+@keyframes waiting { from { opacity: .45; } to { opacity: 1; } }
+input[type="checkbox"] { accent-color: var(--color-lamp); }
+}
+@utility field { @apply w-full rounded-md border border-line bg-bg px-2 py-1.5; }
+@utility btn { @apply inline-flex items-center justify-center gap-1.5 rounded-md border border-line bg-raised px-3 py-1.5 font-medium hover:bg-line; }
+@utility btn-main { @apply inline-flex items-center justify-center gap-1.5 rounded-md bg-lamp px-3 py-1.5 font-semibold text-lamp-ink hover:brightness-110; }
+@utility icon-btn { @apply inline-flex size-7 shrink-0 items-center justify-center rounded-md text-dim hover:bg-raised hover:text-ink; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
