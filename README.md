@@ -121,4 +121,7 @@ What is sent to an AI: your instruction, details of the timeline, file names, wo
 
 - `claude-cli`, the connection to Claude Code, uses the Claude plan of whoever is signed in on the computer. Anthropic doesn't let developers offer claude.ai sign-in in their own apps or route other people's requests through Claude plans; it asks for API keys instead ([rules](https://code.claude.com/docs/en/legal-and-compliance)). A shared version should leave it out, see [CONTRIBUTING.md](CONTRIBUTING.md#common-changes). There is no place to enter an API key in the app yet.
 - [Remotion](https://www.remotion.dev/license), which draws the video, is free for individuals and companies of up to 3 people. Larger companies need a paid licence.
-- This project has no licence file yet. Without one, others may look at the code but not reuse it.
+
+## Licence
+
+[MIT](LICENSE): anyone may use, change and share this project, also commercially, as long as the copyright notice stays with it. It comes without any warranty. The programs and packages it uses keep their own licences; the one to check is Remotion's, above.
